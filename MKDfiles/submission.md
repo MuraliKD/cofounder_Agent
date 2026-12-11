@@ -34,8 +34,9 @@ no re-fetching, no re-paid LLM calls, no duplicate graph nodes. A run report pro
   share one trace id, so the trace shows the work before the kill and after the restart, with no repeated step.
 
 ## Result (live run on real people)
-18 live candidates, 57 checkpointed steps, killed after 3 candidates, resumed and finished in 3.5 minutes.
-**0 steps repeated, 0 tokens re-spent** (28k Claude tokens total), 18 candidates and 5 shortlisted in the graph.
+18 live candidates from 4 sources, 57 checkpointed steps, killed after 4 candidates, resumed and finished in ~3 minutes.
+**0 steps repeated, 0 tokens re-spent** (47k Claude tokens total). 5 PASS / 13 NO against MiniMe's rubric; #1 was
+Boardy's systems pick (PASS, Profile A). One Nasiko trace: 25 spans from the killed process, 81 from the restarted one.
 
 ## Try it
 ```
