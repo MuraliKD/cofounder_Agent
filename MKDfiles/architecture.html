@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cofounder agent architecture</title>
+<meta name="claude:search" content="Architecture and system design page for a crash-resilient cofounder sourcing agent built with Dapr Workflows (Diagrid), CrewAI, Relate by Neo4j and Nasiko tracing. Shows an architecture diagram, the step-by-step workflow with where each tool is used, a crash and resume timeline, the graph data model, and how to run the demo. Looks like an engineering datasheet with a cobalt title strip.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#e9edf8);--mut:light-dark(#4a5164,#a3abc2);--zone:light-dark(#eef2ff,#141a30);--co:#1240e0;--co2:light-dark(#1240e0,#6f8dff);--red:light-dark(#d4231a,#ff5a4f);--line:light-dark(#c9d2ee,#2a3352)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,52px);font-weight:700}
+h2{font-size:clamp(24px,3vw,32px);font-weight:600;margin-bottom:14px}
+h3{font-size:18px;font-weight:600}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.strip{background:var(--co);color:#fff}
+.strip p{color:#dfe6ff;max-width:68ch;margin:12px 0 0;font-size:17px}
+.zone{background:var(--zone)}
+.scroll,pre{overflow-x:auto}
+nav.scroll{display:flex;gap:18px;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);font-size:15px;white-space:nowrap}
+nav a{color:var(--co2);text-decoration:none;font-weight:500}nav a:hover{text-decoration:underline}
+figure{margin:0}figcaption{color:var(--mut);font-size:14px;margin-top:10px;max-width:80ch}
+svg{display:block;width:100%;height:auto}
+.diag{min-width:760px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:start;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.n{font:700 22px "Space Grotesk",sans-serif;color:var(--co2)}
+.steps p{margin:4px 0 0;color:var(--mut);font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.tag{font-size:13px;font-weight:600;padding:3px 9px;border-radius:99px;border:1.5px solid currentColor;white-space:nowrap}
+.t-d{color:var(--co2)}.t-c{color:light-dark(#b4380e,#ff9a6b)}.t-r{color:light-dark(#0a7a55,#4fd3a1)}.t-n{color:light-dark(#7a2bd1,#c08cff)}
+@media(max-width:640px){.steps li{grid-template-columns:32px minmax(0,1fr)}.tags{grid-column:2;justify-content:flex-start}}
+.tl{display:grid;gap:10px;margin-top:8px}
+.row{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center;font-size:15px}
+.bar{display:flex;height:34px;border-radius:6px;overflow:hidden;font:600 14px Inter,sans-serif;color:#fff}
+.bar span{display:flex;align-items:center;padding:0 10px;white-space:nowrap;overflow:hidden}
+.a{background:var(--co)}.b{background:light-dark(#3c64ff,#3c64ff)}.k{background:var(--red);flex:none;width:6px;padding:0!important}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:22px}
+.fig{border-top:3px solid var(--co2);padding-top:8px}
+.fig b{display:block;font:700 clamp(30px,4vw,44px)/1 "Space Grotesk",sans-serif}
+.fig.hot b{color:var(--red)}
+.fig span{color:var(--mut);font-size:14px}
+pre{background:light-dark(#0b0d14,#05070e);color:#d7def5;border-radius:10px;padding:16px;font:13.5px/1.5 ui-monospace,Menlo,monospace;margin:0}
+.cp{display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px}
+button{font:600 14px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid var(--co2);background:transparent;color:var(--co2);cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px;align-items:start}
+.rules{display:grid;gap:14px;margin:0;padding:0;list-style:none}
+.rules li{border-left:3px solid var(--co2);padding-left:14px}
+.rules p{margin:4px 0 0;color:var(--mut);font-size:15px}
+code{font:14px ui-monospace,Menlo,monospace;background:var(--zone);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.zone code{background:var(--bg)}
+.note{font-size:13px;color:var(--mut)}
+</style></head><body>
+
+<header class="band strip"><div class="in">
+<h1>MiniMe cofounder scout: an agent that won't quit</h1>
+<p>It sources, scores and ranks cofounder candidates for MiniMe. You can <code style="background:#0b2aa8;color:#fff">kill -9</code> it at any step. It restarts on its own and carries on from the exact step it was on, with nothing lost and no work repeated.</p>
+</div></header>
+<nav class="scroll" aria-label="Sections"><a href="#arch">Architecture</a><a href="#flow">Workflow, step by step</a><a href="#crash">Crash and resume</a><a href="#graph">Graph model</a><a href="#run">Run it</a><a href="#why">Why it's durable</a></nav>
+
+<section class="band" id="arch"><div class="in">
+<h2>Architecture</h2>
+<div class="scroll"><figure>
+<svg class="diag" viewBox="0 0 1000 500" role="img" aria-label="A supervisor launches the agent process. The Dapr workflow in the agent checkpoints every step through the Dapr sidecar into a state store. Activities call a CrewAI scout backed by an LLM, write to the Relate graph with MERGE, and send spans to Nasiko." font-family="Inter,sans-serif" font-size="12.5">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--red)"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="1.5">
+<!-- supervisor & kill -->
+<rect x="20" y="40" width="200" height="74" rx="8"/>
+<rect x="20" y="190" width="200" height="60" rx="8" stroke="var(--red)" stroke-dasharray="5 4"/>
+<!-- agent process -->
+<rect x="262" y="20" width="420" height="320" rx="12" stroke="var(--co2)" stroke-width="2"/>
+<rect x="282" y="58" width="380" height="74" rx="8" fill="var(--zone)"/>
+<rect x="282" y="160" width="380" height="74" rx="8" fill="var(--zone)"/>
+<rect x="462" y="262" width="200" height="62" rx="8"/>
+<!-- dapr side -->
+<rect x="728" y="40" width="252" height="84" rx="8" stroke="var(--co2)" stroke-width="2"/>
+<rect x="728" y="170" width="252" height="74" rx="8"/>
+<rect x="728" y="280" width="252" height="54" rx="8"/>
+<!-- bottom -->
+<rect x="262" y="400" width="200" height="80" rx="8"/>
+<rect x="482" y="400" width="200" height="80" rx="8"/>
+<rect x="728" y="400" width="252" height="80" rx="8"/>
+<!-- arrows -->
+<path d="M220 77H258" marker-end="url(#ar)"/>
+<path d="M120 190V118" stroke="var(--red)" marker-end="url(#arr)"/>
+<path d="M472 132V156" marker-end="url(#ar)"/>
+<path d="M662 82H724" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<path d="M854 124V166" marker-end="url(#ar)"/>
+<path d="M854 244V276" stroke-dasharray="4 4"/>
+<path d="M562 234V258" marker-end="url(#ar)"/>
+<path d="M362 234V396" marker-end="url(#ar)"/>
+<path d="M582 324V396" marker-end="url(#ar)"/>
+<path d="M682 300H704V440H724" marker-end="url(#ar)"/>
+</g>
+<g fill="currentColor">
+<text x="120" y="70" text-anchor="middle" font-weight="600" font-size="14">demo.sh supervisor</text>
+<text x="120" y="90" text-anchor="middle">relaunches the agent</text><text x="120" y="106" text-anchor="middle">whenever it dies</text>
+<text x="239" y="70" text-anchor="middle" font-size="11.5">launch</text>
+<text x="120" y="216" text-anchor="middle" font-weight="600" fill="var(--red)">./demo.sh kill</text>
+<text x="120" y="236" text-anchor="middle" fill="var(--red)">kill -9 app + sidecar</text>
+<text x="128" y="160" fill="var(--red)" font-size="11.5">crash</text>
+<text x="282" y="44" font-weight="600" font-size="14" fill="var(--co2)">Agent process (python -m agent.main)</text>
+<text x="300" y="84" font-weight="600" font-size="14">cofounder_search workflow</text>
+<text x="300" y="104">Dapr Workflow via diagrid SDK · deterministic,</text><text x="300" y="121">only calls activities, replayed after a crash</text>
+<text x="300" y="186" font-weight="600" font-size="14">6 activities (the real work)</text>
+<text x="300" y="206">setup_graph · find_candidates · enrich_profile</text><text x="300" y="223">score_fit · save_to_graph · build_shortlist</text>
+<text x="482" y="150" font-size="11.5">calls</text><text x="590" y="370" font-size="11.5">prompt</text>
+<text x="476" y="288" font-weight="600" font-size="14">CrewAI Cofounder Scout</text>
+<text x="476" y="308">scores each candidate's fit</text>
+<text x="742" y="66" font-weight="600" font-size="14" fill="var(--co2)">Dapr sidecar (daprd)</text>
+<text x="742" y="86">Diagrid durable execution</text><text x="742" y="104">schedules, checkpoints, replays</text>
+<text x="667" y="74" font-size="11.5">gRPC</text>
+<text x="742" y="196" font-weight="600" font-size="14">Workflow state store</text>
+<text x="742" y="216">data/dapr_state.db (SQLite)</text><text x="742" y="233">swap for Diagrid Catalyst</text>
+<text x="862" y="150" font-size="11.5">saves every step</text>
+<text x="742" y="304" font-weight="600">placement + scheduler</text><text x="742" y="322">Dapr control services</text>
+<text x="276" y="426" font-weight="600" font-size="14">Relate by Neo4j</text>
+<text x="276" y="446">data/graph.rl, embedded</text><text x="276" y="464">every write is a MERGE</text>
+<text x="370" y="368" font-size="11.5">MERGE</text>
+<text x="496" y="426" font-weight="600" font-size="14">LLM</text>
+<text x="496" y="446">Claude Haiku or GPT-4o-mini</text><text x="496" y="464">mock scoring if no key</text>
+<text x="742" y="426" font-weight="600" font-size="14">Nasiko tracing</text>
+<text x="742" y="446">OTLP collector :4318</text><text x="742" y="464">spans: step, pid, tokens</text>
+<text x="690" y="292" font-size="11.5">spans</text>
+</g></svg>
+<figcaption>The workflow never touches the outside world itself. Every side effect happens inside an activity, and Dapr records each activity's result before the next one starts. Killing the process loses at most the single step in flight.</figcaption>
+</figure></div>
+</div></section>
+
+<section class="band zone" id="flow"><div class="in">
+<h2>The workflow, step by step, and where each sponsor fits</h2>
+<ol class="steps" id="steps"></ol>
+<p class="note" style="margin-top:12px">Steps 3 to 5 repeat once for each of the 12 candidates, for 39 checkpointed steps in total.</p>
+</div></section>
+
+<section class="band" id="crash"><div class="in">
+<h2>Crash and resume: what one test run looked like</h2>
+<div class="tl">
+<div class="row"><span>Launch 1<br><span class="note">pid 32434</span></span><div class="bar"><span class="a" style="width:20.5%">8 steps</span><span class="k" title="kill -9"></span></div></div>
+<div class="row"><span>Launch 2<br><span class="note">pid 32488</span></span><div class="bar"><span style="width:20.5%;background:transparent"></span><span class="b" style="width:79.5%">31 steps, resumed at candidate 3</span></div></div>
+</div>
+<div class="figs">
+<div class="fig"><b>39</b><span>activity executions for 39 unique steps</span></div>
+<div class="fig hot"><b>0</b><span>steps repeated after the kill</span></div>
+<div class="fig"><b>12</b><span>candidates in the graph, no duplicates</span></div>
+<div class="fig"><b>5</b><span>shortlisted, with rank on the edge</span></div>
+</div>
+<p class="note">From a mock-mode run of <code>./demo.sh crashtest</code> on the build machine. Your numbers will differ by where the kill lands.</p>
+<div class="cp"><h3>Terminal output</h3><button id="cpo" type="button">Copy</button></div>
+<pre id="out">################ supervisor: launch #1 ################
+=== cofounder agent starting (pid 32434, scoring: mock) ===
+No previous run. Scheduling workflow 'minime-cofounder-search'.
+  [pid 32434] setup_graph    MiniMe
+  [pid 32434] find_candidates 12 found
+  [pid 32434] enrich_profile c01 {'name': 'Avery Chen'}
+  [pid 32434] score_fit      c01 {'score': 48, 'tokens': 0}
+  [pid 32434] save_to_graph  c01
+  [pid 32434] enrich_profile c02 {'name': 'Jordan Patel'}
+  [pid 32434] score_fit      c02 {'score': 40, 'tokens': 0}
+  [pid 32434] save_to_graph  c02
+💥 kill -9 agent + sidecar (simulated crash)
+💥 supervisor: agent died. Auto-restarting in 2s...
+################ supervisor: launch #2 ################
+=== cofounder agent starting (pid 32488, scoring: mock) ===
+Found existing workflow 'minime-cofounder-search' status=RUNNING progress={"processed": 2, "total": 12}
+>>> RESUMING from last checkpoint (completed steps will NOT re-run) <<<
+  [pid 32488] enrich_profile c03 {'name': 'Sam Rivera'}
+  ...
+  [pid 32488] build_shortlist MiniMe {'top': ['Emerson Diaz', 'Avery Chen', 'Taylor Kim', 'Casey Brooks', 'Quinn Shah']}
+=== workflow COMPLETED ===
+=== run report ===
+processes that did work : 2 (pids [32434, 32488])
+  pid 32434:   8 steps  (setup_graph MiniMe -> save_to_graph c02)
+  pid 32488:  31 steps  (enrich_profile c03 -> build_shortlist MiniMe)
+total activity executions: 39, unique steps: 39
+repeated steps           : none
+graph (Relate)           : {'candidates': 12, 'skills': 21, 'has_skill_edges': 37, 'shortlisted': 5}</pre>
+<p class="note">Candidates are sample people from <code>data/candidates.json</code>.</p>
+</div></section>
+
+<section class="band zone" id="graph"><div class="in two">
+<div>
+<h2>Graph model in Relate</h2>
+<p>The graph is what makes this more than a list. It lets you ask questions like "which candidates cover skills MiniMe needs that nobody else covers?" or "which source finds the best people?" with one Cypher query.</p>
+<pre>MATCH (s:Startup {name:'MiniMe'})-[:NEEDS]->(k:Skill)
+      <-[:HAS_SKILL]-(p:Candidate)
+RETURN p.name, collect(k.name) AS covers, p.score
+ORDER BY size(covers) DESC</pre>
+</div>
+<figure>
+<svg viewBox="0 0 520 300" role="img" aria-label="Startup MiniMe needs Skills; Candidates have Skills, were found via a Source, and MiniMe shortlists Candidates with a rank." font-family="Inter,sans-serif" font-size="13">
+<defs><marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="1.5">
+<path d="M128 70H362" marker-end="url(#g)"/>
+<path d="M92 100L218 200" marker-end="url(#g)"/>
+<path d="M296 210L392 104" marker-end="url(#g)"/>
+<path d="M300 236H384" marker-end="url(#g)"/>
+</g>
+<g stroke="var(--co2)" stroke-width="2" fill="var(--bg)">
+<circle cx="80" cy="70" r="48"/><circle cx="420" cy="70" r="48"/><circle cx="250" cy="232" r="50"/><circle cx="440" cy="236" r="46"/>
+</g>
+<g fill="currentColor" text-anchor="middle">
+<text x="80" y="66" font-weight="600">Startup</text><text x="80" y="84" font-size="12">MiniMe</text>
+<text x="420" y="66" font-weight="600">Skill</text><text x="420" y="84" font-size="12">21 nodes</text>
+<text x="250" y="228" font-weight="600">Candidate</text><text x="250" y="246" font-size="12">score, reason</text>
+<text x="440" y="232" font-weight="600">Source</text><text x="440" y="250" font-size="12">github, yc…</text>
+<text x="245" y="60" font-size="12">NEEDS</text>
+<text x="120" y="168" font-size="12">SHORTLISTED {rank}</text>
+<text x="372" y="168" font-size="12">HAS_SKILL</text>
+<text x="342" y="226" font-size="12">FOUND_VIA</text>
+</g></svg>
+<figcaption>Every write is a MERGE keyed on a stable id, so replaying a step can't create duplicate nodes or edges.</figcaption>
+</figure>
+</div></section>
+
+<section class="band" id="run"><div class="in">
+<h2>Run it once on your Mac</h2>
+<div class="cp"><h3>One-time setup, then the hands-free demo</h3><button id="cpr" type="button">Copy</button></div>
+<pre id="cmd">cd /Users/minikrishna/devLocal/mmHackathons/cofounder_Agent
+git pull
+dapr init --slim          # no Docker needed
+./demo.sh setup           # .venv + deps + .env
+./demo.sh reset
+./demo.sh crashtest 20    # runs, kill -9 at 20s, auto-restarts, resumes, prints the report</pre>
+<p>For the live demo, use two terminals. Run <code>./demo.sh run</code> in the first and <code>./demo.sh kill</code> in the second whenever you like. <code>./demo.sh status</code> shows the progress and the report at any time.</p>
+</div></section>
+
+<section class="band zone" id="why"><div class="in">
+<h2>Why it survives a crash: three rules</h2>
+<ul class="rules">
+<li><h3>One fixed workflow id</h3><p>On start, the agent asks Dapr whether <code>minime-cofounder-search</code> already exists. If it does, the agent doesn't start over. It reconnects, and Dapr replays the recorded history and continues at the first unfinished step.</p></li>
+<li><h3>Deterministic workflow, side effects in activities</h3><p>The workflow function only decides what to call next. Files, the LLM and the graph are touched only in activities, and Dapr saves each activity's result before moving on, so finished LLM calls are never paid for twice.</p></li>
+<li><h3>Idempotent writes</h3><p>Dapr runs each activity at least once, so the one step in flight at the kill may run again. Relate MERGEs make that harmless.</p></li>
+</ul>
+</div></section>
+
+<script>{
+const T={d:['t-d','Diagrid / Dapr'],c:['t-c','CrewAI'],r:['t-r','Relate by Neo4j'],n:['t-n','Nasiko']};
+const S=[
+['Start or resume','main.py checks Dapr for the fixed workflow id. A new run is scheduled; an unfinished one is resumed from its checkpoint.','d'],
+['setup_graph','MERGEs the MiniMe startup node and the skills it needs from data/minime.json.','drn'],
+['find_candidates','Pulls the candidate pool (12 mock profiles today; real sources later).','dn'],
+['enrich_profile','Loads one candidate’s full profile.','dn'],
+['score_fit','The CrewAI Cofounder Scout rates fit from 0 to 100 with a reason. Token usage goes onto the span.','dcn'],
+['save_to_graph','MERGEs the candidate, their skills and their source into the graph. Progress is saved as the workflow’s custom status.','drn'],
+['build_shortlist','Ranks the top 5 and writes SHORTLISTED {rank} edges.','drn'],
+['Report','report.py reads the step log, groups it by process id and shows that nothing was repeated.','r']];
+document.getElementById('steps').innerHTML=S.map((s,i)=>`<li><span class="n">${i+1}</span><div><h3>${s[0]}</h3><p>${s[1]}</p></div><div class="tags">${[...s[2]].map(k=>`<span class="tag ${T[k][0]}">${T[k][1]}</span>`).join('')}</div></li>`).join('');
+const cp=(b,id)=>document.getElementById(b).addEventListener('click',async e=>{try{await navigator.clipboard.writeText(document.getElementById(id).textContent);e.target.textContent='Copied'}catch(_){e.target.textContent='Select and copy'}setTimeout(()=>e.target.textContent='Copy',1600)});
+cp('cpo','out');cp('cpr','cmd');
+}</script>
+</body></html>

@@ -1,0 +1,75 @@
+################ supervisor: launch #1 ################
+
+
+=== cofounder agent starting (pid 32434, scoring: mock) ===
+No previous run. Scheduling workflow 'minime-cofounder-search'.
+  [pid 32434] setup_graph    MiniMe 
+  [pid 32434] find_candidates 12 found 
+  [pid 32434] enrich_profile c01 {'name': 'Avery Chen'}
+  [pid 32434] score_fit      c01 {'score': 48, 'tokens': 0}
+  [pid 32434] save_to_graph  c01 
+  [pid 32434] enrich_profile c02 {'name': 'Jordan Patel'}
+  [pid 32434] score_fit      c02 {'score': 40, 'tokens': 0}
+  [pid 32434] save_to_graph  c02 
+
+💥 kill -9 agent + sidecar (simulated crash)
+
+💥 supervisor: agent died. Auto-restarting in 2s...
+
+################ supervisor: launch #2 ################
+
+
+=== cofounder agent starting (pid 32488, scoring: mock) ===
+  [pid 32488] enrich_profile c03 {'name': 'Sam Rivera'}
+  [pid 32488] score_fit      c03 {'score': 36, 'tokens': 0}
+Found existing workflow 'minime-cofounder-search' status=RUNNING progress={"processed": 2, "total": 12, "last": "Jordan Patel"}
+>>> RESUMING from last checkpoint (completed steps will NOT re-run) <<<
+  [pid 32488] save_to_graph  c03 
+  [pid 32488] enrich_profile c04 {'name': 'Taylor Kim'}
+  [pid 32488] score_fit      c04 {'score': 48, 'tokens': 0}
+  [pid 32488] save_to_graph  c04 
+  [pid 32488] enrich_profile c05 {'name': 'Morgan Lee'}
+  [pid 32488] score_fit      c05 {'score': 0, 'tokens': 0}
+  [pid 32488] save_to_graph  c05 
+  [pid 32488] enrich_profile c06 {'name': 'Riley Nguyen'}
+  [pid 32488] score_fit      c06 {'score': 40, 'tokens': 0}
+  [pid 32488] save_to_graph  c06 
+  [pid 32488] enrich_profile c07 {'name': 'Casey Brooks'}
+  [pid 32488] score_fit      c07 {'score': 48, 'tokens': 0}
+  [pid 32488] save_to_graph  c07 
+  [pid 32488] enrich_profile c08 {'name': 'Drew Alvarez'}
+  [pid 32488] score_fit      c08 {'score': 36, 'tokens': 0}
+  [pid 32488] save_to_graph  c08 
+  [pid 32488] enrich_profile c09 {'name': 'Quinn Shah'}
+  [pid 32488] score_fit      c09 {'score': 48, 'tokens': 0}
+  [pid 32488] save_to_graph  c09 
+  [pid 32488] enrich_profile c10 {'name': 'Harper Wu'}
+  [pid 32488] score_fit      c10 {'score': 0, 'tokens': 0}
+  [pid 32488] save_to_graph  c10 
+  [pid 32488] enrich_profile c11 {'name': 'Rowan Ortiz'}
+  [pid 32488] score_fit      c11 {'score': 20, 'tokens': 0}
+  [pid 32488] save_to_graph  c11 
+  [pid 32488] enrich_profile c12 {'name': 'Emerson Diaz'}
+  [pid 32488] score_fit      c12 {'score': 76, 'tokens': 0}
+  [pid 32488] save_to_graph  c12 
+  [pid 32488] build_shortlist MiniMe {'top': ['Emerson Diaz', 'Avery Chen', 'Taylor Kim', 'Casey Brooks', 'Quinn Shah']}
+
+=== workflow COMPLETED ===
+Shortlist:
+  1. Emerson Diaz     score 76
+  2. Avery Chen       score 48
+  3. Taylor Kim       score 48
+  4. Casey Brooks     score 48
+  5. Quinn Shah       score 48
+Graph: {'candidates': 12, 'skills': 21, 'has_skill_edges': 37, 'shortlisted': 5}
+terminated signal received: shutting down
+supervisor: workflow finished, exiting.
+
+=== run report ===
+processes that did work : 2 (pids [32434, 32488])
+  pid 32434:   8 steps  (setup_graph MiniMe -> save_to_graph c02)
+  pid 32488:  31 steps  (enrich_profile c03 -> build_shortlist MiniMe)
+total activity executions: 39, unique steps: 39
+repeated steps           : none
+LLM tokens spent         : 0
+graph (Relate)           : {'candidates': 12, 'skills': 21, 'has_skill_edges': 37, 'shortlisted': 5}
