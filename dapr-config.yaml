@@ -1,0 +1,8 @@
+# Dapr sidecar config (so we don't depend on ~/.dapr/config.yaml).
+apiVersion: dapr.io/v1alpha1
+kind: Configuration
+metadata:
+  name: cofounder-config
+spec:
+  tracing:
+    samplingRate: "1"

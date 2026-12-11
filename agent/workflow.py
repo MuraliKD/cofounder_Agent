@@ -1,0 +1,105 @@
+"""The durable workflow. Dapr checkpoints the result of every activity, so after a crash
+the workflow replays from history and continues at the first step that had not finished.
+
+Rules that make this safe:
+  * Workflow code must be deterministic (no I/O, random, or clock): all real work lives in activities.
+  * Activities may run more than once (at-least-once), so every write is idempotent (graph MERGE).
+"""
+import json
+import os
+import time
+from datetime import datetime, timezone
+
+import dapr.ext.workflow as wf
+
+from . import graph, scorer
+from .config import DATA, RUN_LOG, STEP_DELAY, startup_profile
+from .tracing import tracer
+
+wfr = wf.WorkflowRuntime()
+
+
+def _log(step: str, key: str, **extra) -> None:
+    """Append-only log of every activity execution, used to prove no work was repeated."""
+    entry = {"ts": datetime.now(timezone.utc).isoformat(timespec="seconds"), "pid": os.getpid(),
+             "step": step, "key": key, **extra}
+    with open(RUN_LOG, "a") as f:
+        f.write(json.dumps(entry) + "\n")
+    print(f"  [pid {os.getpid()}] {step:<14} {key} {extra if extra else ''}", flush=True)
+
+
+# ----------------------------------------------------------------------------- workflow
+@wfr.workflow(name="cofounder_search")
+def cofounder_search(ctx: wf.DaprWorkflowContext, _input: dict):
+    startup = yield ctx.call_activity(setup_graph)
+    ids = yield ctx.call_activity(find_candidates)
+
+    scored = []
+    for i, cid in enumerate(ids, start=1):
+        profile = yield ctx.call_activity(enrich_profile, input=cid)
+        result = yield ctx.call_activity(score_fit, input={"candidate": profile, "startup": startup})
+        profile.update(result)
+        yield ctx.call_activity(save_to_graph, input=profile)
+        scored.append({"id": cid, "name": profile["name"], "score": profile["score"]})
+        ctx.set_custom_status(json.dumps({"processed": i, "total": len(ids), "last": profile["name"]}))
+
+    shortlist = yield ctx.call_activity(build_shortlist, input={"startup": startup["startup"], "scored": scored})
+    return shortlist
+
+
+# ----------------------------------------------------------------------------- activities
+def _step(name: str, key: str):
+    """Span for Nasiko + a pause so humans can watch (and kill) the run."""
+    time.sleep(STEP_DELAY)
+    return tracer.start_as_current_span(name, attributes={"step.key": key, "process.pid": os.getpid()})
+
+
+@wfr.activity(name="setup_graph")
+def setup_graph(ctx, _=None) -> dict:
+    with _step("setup_graph", "MiniMe"):
+        s = startup_profile()
+        graph.save_startup(s)
+        _log("setup_graph", s["startup"])
+        return s
+
+
+@wfr.activity(name="find_candidates")
+def find_candidates(ctx, _=None) -> list[str]:
+    with _step("find_candidates", "all"):
+        # TODO: swap mock list for real sources (CSV export, GitHub search, YC cofounder match...)
+        ids = [c["id"] for c in json.loads((DATA / "candidates.json").read_text())]
+        _log("find_candidates", f"{len(ids)} found")
+        return ids
+
+
+@wfr.activity(name="enrich_profile")
+def enrich_profile(ctx, cid: str) -> dict:
+    with _step("enrich_profile", cid):
+        by_id = {c["id"]: c for c in json.loads((DATA / "candidates.json").read_text())}
+        _log("enrich_profile", cid, name=by_id[cid]["name"])
+        return by_id[cid]
+
+
+@wfr.activity(name="score_fit")
+def score_fit(ctx, data: dict) -> dict:
+    with _step("score_fit", data["candidate"]["id"]) as span:
+        r = scorer.score(data["candidate"], data["startup"])
+        span.set_attribute("gen_ai.usage.total_tokens", r["tokens"])
+        _log("score_fit", data["candidate"]["id"], score=r["score"], tokens=r["tokens"])
+        return r
+
+
+@wfr.activity(name="save_to_graph")
+def save_to_graph(ctx, profile: dict) -> None:
+    with _step("save_to_graph", profile["id"]):
+        graph.save_candidate(profile)  # MERGE: safe to repeat
+        _log("save_to_graph", profile["id"])
+
+
+@wfr.activity(name="build_shortlist")
+def build_shortlist(ctx, data: dict) -> list[dict]:
+    with _step("build_shortlist", data["startup"]):
+        ranked = sorted(data["scored"], key=lambda c: c["score"], reverse=True)[:5]
+        graph.save_shortlist(data["startup"], ranked)
+        _log("build_shortlist", data["startup"], top=[c["name"] for c in ranked])
+        return ranked

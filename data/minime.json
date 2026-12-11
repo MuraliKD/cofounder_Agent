@@ -1,0 +1,7 @@
+{
+  "startup": "MiniMe",
+  "pitch": "EDIT ME: one or two sentences on what MiniMe does.",
+  "founder": "Krishna",
+  "needs": ["machine learning", "llm agents", "go-to-market", "b2c growth", "mobile", "fundraising"],
+  "nice_to_have": ["sf bay area", "startup experience", "product design"]
+}
