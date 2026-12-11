@@ -9,6 +9,7 @@ and continue from the exact step it was on: no lost progress, no duplicate data,
 | Piece | Role here |
 |---|---|
 | **Diagrid / Dapr Workflows** (`diagrid[crewai]`) | Durable execution. Every step is a checkpointed activity; after a crash the workflow resumes from history. |
+| **Live web** | `hn` source reads Hacker News "Who wants to be hired?" + "looking for a cofounder" posts; `github` source searches founders on GitHub. Every fetch is a checkpointed step, so a restart never refetches. Claude turns each raw page into a profile. `CANDIDATE_SOURCES=mock` is the offline fallback. |
 | **CrewAI** | The "Cofounder Scout" agent that scores each candidate's fit (LLM). Mock scoring when no key is set. |
 | **Relate by Neo4j** (`relate-db`) | Embedded graph DB (`data/graph.rl`): `Startup -NEEDS-> Skill <-HAS_SKILL- Candidate -FOUND_VIA-> Source`, plus `SHORTLISTED {rank}`. All writes are `MERGE`, so repeats are harmless. |
 | **Nasiko** | Tracing. Each step emits an OpenTelemetry span (with `process.pid` and token counts) to Nasiko's collector, so you can compare before/after the crash. |

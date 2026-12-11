@@ -19,7 +19,11 @@ class CsvSource(Source):
         path = os.getenv("CANDIDATES_CSV", str(DATA / "people.csv"))
         out = []
         with open(path, newline="", encoding="utf-8-sig") as f:
-            for row in csv.DictReader(f):
+            lines = f.read().splitlines()
+        # LinkedIn's Connections.csv starts with a few "Notes:" lines before the real header.
+        start = next((i for i, l in enumerate(lines) if "name" in l.lower() and "," in l), 0)
+        if True:
+            for row in csv.DictReader(lines[start:]):
                 r = {k.strip().lower(): (v or "").strip() for k, v in row.items() if k}
                 name = r.get("name") or f"{r.get('first name', '')} {r.get('last name', '')}".strip()
                 if not name:

@@ -10,3 +10,4 @@ data/*.pid
 data/*.log
 .DS_Store
 data/scheduler-etcd/
+data/private/
