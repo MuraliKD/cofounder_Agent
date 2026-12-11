@@ -15,11 +15,19 @@ import os
 
 from .base import Source
 from .csv_source import CsvSource
+from .linkedin import LinkedInSource
+from .luma import LumaSource
+from .manual_csv import BoardySource, ManualCsvSource, YcCofounderMatchingSource
 from .mock import MockSource
 
 REGISTRY: dict[str, type[Source]] = {
     "mock": MockSource,
     "csv": CsvSource,
+    "linkedin": LinkedInSource,
+    "luma": LumaSource,
+    "yc_cfm": YcCofounderMatchingSource,
+    "boardy": BoardySource,
+    "manual": ManualCsvSource,
 }
 
 
