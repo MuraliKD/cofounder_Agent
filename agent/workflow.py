@@ -14,7 +14,7 @@ import dapr.ext.workflow as wf
 
 from . import graph, scorer
 from .config import DATA, RUN_LOG, STEP_DELAY, startup_profile
-from .tracing import tracer
+from .tracing import tracer, workflow_trace
 
 wfr = wf.WorkflowRuntime()
 
@@ -51,7 +51,8 @@ def cofounder_search(ctx: wf.DaprWorkflowContext, _input: dict):
 def _step(name: str, key: str):
     """Span for Nasiko + a pause so humans can watch (and kill) the run."""
     time.sleep(STEP_DELAY)
-    return tracer.start_as_current_span(name, attributes={"step.key": key, "process.pid": os.getpid()})
+    return tracer.start_as_current_span(name, context=workflow_trace,
+                                        attributes={"step.key": key, "process.pid": os.getpid()})
 
 
 @wfr.activity(name="setup_graph")

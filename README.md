@@ -81,6 +81,8 @@ Edit `.env`:
   Token counts appear in the log, the spans, and the report, which shows tokens are not re-spent after a crash.
 - `NASIKO_OTLP_ENDPOINT=http://localhost:4318` sends spans to Nasiko (run Nasiko with `docker compose up -d` from
   its repo). To have Nasiko also count LLM tokens, point `OPENAI_BASE_URL` at Nasiko's LLM router.
+- All spans of a run, before and after the crash, share **one trace id** derived from the workflow id
+  (`sha256("minime-cofounder-search")[:32]`), so Nasiko shows a single trace with two `process.pid` values.
 - `STEP_DELAY=1.5` controls how slowly steps run so you have time to kill it.
 
 ## Next steps to extend
