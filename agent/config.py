@@ -13,8 +13,11 @@ WORKFLOW_ID = os.getenv("WORKFLOW_ID", "minime-cofounder-search")  # fixed id = 
 STEP_DELAY = float(os.getenv("STEP_DELAY", "1.5"))
 GRAPH_PATH = str(DATA / "graph.rl")
 RUN_LOG = DATA / "run_log.jsonl"
-USE_LLM = bool(os.getenv("OPENAI_API_KEY")) and os.getenv("MOCK_LLM") != "1"
-LLM_MODEL = os.getenv("CREWAI_LLM", "openai/gpt-4o-mini")
+# Any one LLM key turns on real CrewAI scoring. Anthropic is preferred when both are set.
+_HAS_ANTHROPIC = bool(os.getenv("ANTHROPIC_API_KEY"))
+_HAS_OPENAI = bool(os.getenv("OPENAI_API_KEY"))
+USE_LLM = (_HAS_ANTHROPIC or _HAS_OPENAI) and os.getenv("MOCK_LLM") != "1"
+LLM_MODEL = os.getenv("CREWAI_LLM") or ("anthropic/claude-haiku-5-5" if _HAS_ANTHROPIC else "openai/gpt-4o-mini")
 OTLP_ENDPOINT = os.getenv("NASIKO_OTLP_ENDPOINT", "")
 
 

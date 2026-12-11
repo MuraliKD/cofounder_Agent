@@ -18,7 +18,7 @@ and continue from the exact step it was on: no lost progress, no duplicate data,
 ```bash
 # one-time
 brew install dapr/tap/dapr-cli python@3.13
-dapr init                 # needs Docker running. (No Docker? `dapr init --slim` works too; demo.sh starts the services.)
+dapr init --slim          # no Docker needed; demo.sh starts placement + scheduler itself. (Full `dapr init` needs Docker.)
 ./demo.sh setup           # .venv + deps + .env
 
 # the demo
@@ -77,7 +77,7 @@ demo.sh                     setup / run / kill / crashtest / status / reset
 
 Edit `.env`:
 
-- `OPENAI_API_KEY=...` switches scoring from mock to the CrewAI agent (`CREWAI_LLM`, default `openai/gpt-4o-mini`).
+- `ANTHROPIC_API_KEY=...` or `OPENAI_API_KEY=...` switches scoring from mock to the CrewAI agent (default model `anthropic/claude-haiku-5-5` or `openai/gpt-4o-mini`; override with `CREWAI_LLM`).
   Token counts appear in the log, the spans, and the report, which shows tokens are not re-spent after a crash.
 - `NASIKO_OTLP_ENDPOINT=http://localhost:4318` sends spans to Nasiko (run Nasiko with `docker compose up -d` from
   its repo). To have Nasiko also count LLM tokens, point `OPENAI_BASE_URL` at Nasiko's LLM router.

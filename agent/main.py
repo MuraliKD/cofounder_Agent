@@ -9,12 +9,12 @@ import time
 import dapr.ext.workflow as wf
 
 from . import graph
-from .config import DATA, USE_LLM, WORKFLOW_ID
+from .config import DATA, LLM_MODEL, USE_LLM, WORKFLOW_ID
 from .workflow import cofounder_search, wfr
 
 
 def main() -> None:
-    print(f"\n=== cofounder agent starting (pid {os.getpid()}, scoring: {'CrewAI LLM' if USE_LLM else 'mock'}) ===",
+    print(f"\n=== cofounder agent starting (pid {os.getpid()}, scoring: {'CrewAI ' + LLM_MODEL if USE_LLM else 'mock'}) ===",
           flush=True)
     wfr.start()
     time.sleep(1)  # let the worker connect to the sidecar
