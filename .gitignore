@@ -1,5 +1,5 @@
 .env
-.venv/
+.venv
 __pycache__/
 *.pyc
 data/*.db*
@@ -9,3 +9,4 @@ data/DONE
 data/*.pid
 data/*.log
 .DS_Store
+data/scheduler-etcd/
