@@ -151,7 +151,8 @@ def score_fit(ctx, data: dict) -> dict:
         r = scorer.score(data["candidate"], data["startup"])
         span.set_attribute("gen_ai.usage.total_tokens", r["tokens"])
         _log("score_fit", data["candidate"]["id"], verdict=r.get("verdict"), profile=r.get("profile"),
-             score=r["score"], tokens=r["tokens"])
+             score=r["score"], tokens=r["tokens"], name=data["candidate"].get("name", ""),
+             source=data["candidate"].get("source", ""), reason=r.get("reason", "")[:240])
         print(f"      -> {r.get('verdict', '?').upper()} ({r.get('profile', '?')}) {data['candidate']['name']}: {r['reason']}", flush=True)
         return r
 

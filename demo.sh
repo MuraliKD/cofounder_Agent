@@ -7,6 +7,7 @@
 #   ./demo.sh crashtest run + automatic kill after N seconds (default 15) + auto-restart. Hands-free demo.
 #   ./demo.sh status    workflow progress + graph counts + proof of no repeated work
 #   ./demo.sh reset     wipe workflow state + graph to start a fresh search
+#   ./demo.sh ui        live dashboard at http://localhost:8765 (read-only; run in its own tab)
 #   ./demo.sh preflight check everything the demo needs, without changing anything
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -86,6 +87,9 @@ case "${1:-}" in
     supervise
     "$PY" -m agent.report ;;
   status)    status ;;
+  ui)
+    (sleep 1; command -v open >/dev/null && open http://localhost:8765) &
+    "$PY" -m agent.ui ;;
   preflight)
     ok(){ printf "  %-34s %s\n" "$1" "$2"; }
     echo "preflight:"
