@@ -105,7 +105,7 @@ case "${1:-}" in
     pkill -f "scheduler.*data/scheduler-etcd" || true   # slim-mode services we started
     pkill -f "placement --healthz-port 58080" || true
     sleep 1
-    rm -rf data/dapr_state.db* data/graph.rl* data/scheduler-etcd data/run_log.jsonl data/DONE
+    rm -rf data/dapr_state.db* data/graph.rl* data/scheduler-etcd data/run_id data/run_log.jsonl data/DONE
     echo "state wiped" ;;
   *) sed -n '2,10p' "$0" ;;
 esac

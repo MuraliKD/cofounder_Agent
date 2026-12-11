@@ -26,6 +26,8 @@ def main() -> None:
     print(f"repeated steps           : {repeats or 'none'}")
     print(f"LLM tokens spent         : {sum(r.get('tokens', 0) for r in rows)}")
     print(f"graph (Relate)           : {graph.summary()}")
+    from .tracing import TRACE_ID_HEX
+    print(f"Nasiko trace id         : {TRACE_ID_HEX}")
     graph.close()
 
 
