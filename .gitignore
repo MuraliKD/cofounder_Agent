@@ -1,0 +1,11 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+data/*.db*
+data/graph.rl*
+data/run_log.jsonl
+data/DONE
+data/*.pid
+data/*.log
+.DS_Store

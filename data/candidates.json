@@ -1,0 +1,147 @@
+[
+  {
+    "id": "c01",
+    "name": "Avery Chen",
+    "headline": "ML engineer, ex-research lab, built recommender systems",
+    "skills": [
+      "machine learning",
+      "python",
+      "llm agents"
+    ],
+    "location": "SF Bay Area",
+    "source": "github"
+  },
+  {
+    "id": "c02",
+    "name": "Jordan Patel",
+    "headline": "Growth lead who scaled a consumer app to 2M users",
+    "skills": [
+      "b2c growth",
+      "go-to-market",
+      "analytics"
+    ],
+    "location": "New York",
+    "source": "linkedin"
+  },
+  {
+    "id": "c03",
+    "name": "Sam Rivera",
+    "headline": "Mobile engineer, shipped 3 top-100 iOS apps",
+    "skills": [
+      "mobile",
+      "swift",
+      "product design"
+    ],
+    "location": "SF Bay Area",
+    "source": "producthunt"
+  },
+  {
+    "id": "c04",
+    "name": "Taylor Kim",
+    "headline": "Second-time founder, raised a seed round, sales background",
+    "skills": [
+      "fundraising",
+      "go-to-market",
+      "sales"
+    ],
+    "location": "SF Bay Area",
+    "source": "yc-cofounder-match"
+  },
+  {
+    "id": "c05",
+    "name": "Morgan Lee",
+    "headline": "Backend engineer focused on distributed systems",
+    "skills": [
+      "distributed systems",
+      "go",
+      "kubernetes"
+    ],
+    "location": "Seattle",
+    "source": "github"
+  },
+  {
+    "id": "c06",
+    "name": "Riley Nguyen",
+    "headline": "Applied scientist building LLM agents and evals",
+    "skills": [
+      "llm agents",
+      "machine learning",
+      "evals"
+    ],
+    "location": "Remote",
+    "source": "hackathon"
+  },
+  {
+    "id": "c07",
+    "name": "Casey Brooks",
+    "headline": "Product designer for consumer social apps",
+    "skills": [
+      "product design",
+      "b2c growth",
+      "mobile"
+    ],
+    "location": "Los Angeles",
+    "source": "dribbble"
+  },
+  {
+    "id": "c08",
+    "name": "Drew Alvarez",
+    "headline": "Full-stack hacker, won 6 hackathons",
+    "skills": [
+      "typescript",
+      "llm agents",
+      "startup experience"
+    ],
+    "location": "SF Bay Area",
+    "source": "hackathon"
+  },
+  {
+    "id": "c09",
+    "name": "Quinn Shah",
+    "headline": "Ex-VC associate turned operator",
+    "skills": [
+      "fundraising",
+      "finance",
+      "go-to-market"
+    ],
+    "location": "SF Bay Area",
+    "source": "linkedin"
+  },
+  {
+    "id": "c10",
+    "name": "Harper Wu",
+    "headline": "Data engineer, built pipelines at a fintech",
+    "skills": [
+      "data engineering",
+      "python",
+      "analytics"
+    ],
+    "location": "Austin",
+    "source": "github"
+  },
+  {
+    "id": "c11",
+    "name": "Rowan Ortiz",
+    "headline": "Community builder, ran a 50k-member developer community",
+    "skills": [
+      "community",
+      "b2c growth",
+      "marketing"
+    ],
+    "location": "Remote",
+    "source": "x"
+  },
+  {
+    "id": "c12",
+    "name": "Emerson Diaz",
+    "headline": "CTO of an acqui-hired AI startup",
+    "skills": [
+      "machine learning",
+      "llm agents",
+      "startup experience",
+      "fundraising"
+    ],
+    "location": "SF Bay Area",
+    "source": "yc-cofounder-match"
+  }
+]

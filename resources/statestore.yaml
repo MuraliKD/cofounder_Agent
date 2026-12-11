@@ -1,0 +1,15 @@
+# Dapr state store that holds workflow checkpoints.
+# SQLite = a single local file, no Redis/Docker needed. Swap for Diagrid Catalyst's
+# managed store (or Redis) without changing any Python code.
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: workflowstore
+spec:
+  type: state.sqlite
+  version: v1
+  metadata:
+    - name: connectionString
+      value: "data/dapr_state.db"
+    - name: actorStateStore
+      value: "true"
