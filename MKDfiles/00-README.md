@@ -1,11 +1,11 @@
 # MKDfiles: read in this order
 
 **1-read-now/** (prep, before recording)
-- 02-architecture.html (.pdf): what it is, the architecture, where each sponsor fits
-- 03-walkthrough.md: the workflow step by step, sponsors per step
-- 04-how-to-demo.md: the commands and fallbacks
-- 05-video-script.md: 2.5-minute script with shot list
-- 06-submission.md: the write-up you'll paste
+- 01-architecture.html (.pdf): what it is, the architecture, where each sponsor fits
+- 02-walkthrough.md: the workflow step by step, sponsors per step
+- 03-how-to-demo.md: the commands and fallbacks
+- 04-video-script.md: 2.5-minute script with shot list
+- 05-submission.md: the write-up you'll paste
 
 **2-use-during-recording-and-presentation/** (keep open while recording / presenting)
 - 01-how-to-demo.md: commands to run
