@@ -62,6 +62,7 @@ graph (Relate)           : {'candidates': 12, 'skills': 21, 'has_skill_edges': 3
 agent/
   workflow.py   the durable workflow + 6 activities (setup_graph, find_candidates, enrich_profile, score_fit, save_to_graph, build_shortlist)
   main.py       start-or-resume entry point
+  sources/      pluggable candidate sources (mock, csv; add Luma / YC / LinkedIn / Boardy adapters here)
   scorer.py     CrewAI scoring agent (mock heuristic when no OPENAI_API_KEY)
   graph.py      Relate by Neo4j helpers (all MERGE)
   tracing.py    OpenTelemetry -> Nasiko
@@ -87,7 +88,8 @@ Edit `.env`:
 
 ## Next steps to extend
 
-- Real sources in `find_candidates` / `enrich_profile` (CSV export, GitHub search, YC cofounder matching).
+- Real sources: add an adapter in `agent/sources/` (see its `__init__.py`) and list it in `CANDIDATE_SOURCES`.
+  `csv` already reads a LinkedIn connections export or a Luma guest list (`CANDIDATES_CSV=...`).
 - Swap the SQLite state store for **Diagrid Catalyst** (managed Dapr) with no Python changes.
 - A human-approval step: `ctx.wait_for_external_event("approve_shortlist")` before outreach.
 - Use `diagrid.agent.crewai.DaprWorkflowAgentRunner` to make every CrewAI tool call its own durable activity.
