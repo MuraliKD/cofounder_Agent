@@ -10,3 +10,6 @@ data/*.pid
 data/*.log
 .DS_Store
 data/scheduler-etcd/
+
+# Real people data (LinkedIn export, Luma guest lists, YC / Boardy sheets). Never commit.
+data/private/
