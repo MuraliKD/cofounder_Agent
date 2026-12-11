@@ -33,14 +33,19 @@ ensure_dapr_services() {
   sleep 2
 }
 
+# Catalyst mode: if .env sets DAPR_GRPC_ENDPOINT, the app talks straight to Diagrid Catalyst
+# (hosted Dapr: workflow engine + state). No local sidecar, placement or scheduler.
+catalyst() { [ -f .env ] && grep -qE "^DAPR_GRPC_ENDPOINT=.+" .env; }
+
 run_once() {
+  if catalyst; then "$PY" -u -m agent.main; return; fi
   dapr run --app-id "$APP_ID" --resources-path ./resources --config ./dapr-config.yaml --dapr-grpc-port 50001 --dapr-http-port 3500 \
     --log-level warn -- "$PY" -u -m agent.main
 }
 
 supervise() {
   rm -f data/DONE
-  ensure_dapr_services
+  if catalyst; then echo "mode: Diagrid Catalyst (see runs at https://catalyst.diagrid.io/workflows/executions)"; else echo "mode: local Dapr"; ensure_dapr_services; fi
   local n=1
   while true; do
     echo; echo "################ supervisor: launch #$n ################"
@@ -90,11 +95,13 @@ case "${1:-}" in
     [ -f .env ] && grep -qE "^(ANTHROPIC|OPENAI)_API_KEY=.+" .env && ok "LLM key in .env" "yes" || ok "LLM key in .env" "no (mock scoring)"
     ep=$(grep -E "^NASIKO_OTLP_ENDPOINT=" .env 2>/dev/null | cut -d= -f2- || true)
     if [ -n "$ep" ]; then curl -s -o /dev/null -m 2 "$ep" && ok "Nasiko collector ($ep)" "reachable" || ok "Nasiko collector ($ep)" "NOT reachable: start Docker + nasiko"; else ok "Nasiko tracing" "off (NASIKO_OTLP_ENDPOINT empty)"; fi
+    catalyst && ok "durable backend" "Diagrid Catalyst" || ok "durable backend" "local Dapr (sqlite)"
     docker info >/dev/null 2>&1 && ok "Docker" "running" || ok "Docker" "not running (only needed for Nasiko)"
     for p in 3500 50001; do nc -z localhost $p 2>/dev/null && ok "port $p" "BUSY: ./demo.sh reset" || ok "port $p" "free"; done
     ;;
   reset)
     kill_agent >/dev/null 2>&1 || true
+    if catalyst; then "$PY" -m agent.admin || true; fi
     pkill -f "scheduler.*data/scheduler-etcd" || true   # slim-mode services we started
     pkill -f "placement --healthz-port 58080" || true
     sleep 1

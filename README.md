@@ -47,6 +47,14 @@ repeated steps           : none
 graph (Relate)           : {'candidates': 12, 'skills': 21, 'has_skill_edges': 37, 'shortlisted': 5}
 ```
 
+## Run on Diagrid Catalyst (hosted Dapr)
+
+Put the three values of your Catalyst project and App ID into `.env`:
+`DAPR_HTTP_ENDPOINT`, `DAPR_GRPC_ENDPOINT`, `DAPR_API_TOKEN`. That's it: `demo.sh` sees them, runs the
+app with no local sidecar, and the workflow engine + checkpoints live in Catalyst. Watch the run, including
+the interrupted activity and its retry, in the Workflow viewer at https://catalyst.diagrid.io/workflows/executions.
+Remove the three lines to go back to local Dapr.
+
 ## How it stays durable (the 3 rules)
 
 1. **Fixed workflow instance id** (`minime-cofounder-search`). On start, `agent/main.py` asks Dapr whether that
