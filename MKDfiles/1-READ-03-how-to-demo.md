@@ -7,6 +7,9 @@
 2. `./demo.sh reset`: fresh search, fresh trace.
 3. Do Not Disturb on. `caffeinate -dims` in a spare tab.
 
+**Live dashboard (the visual):** in a separate tab run `./demo.sh ui`; it opens http://localhost:8765.
+It only reads the step log, so it can't disturb the agent. Put it beside the terminal.
+
 **The demo:**
 1. Terminal 1: `./demo.sh run` and let 3-4 candidates finish (about 40 s).
 2. Terminal 2: `./demo.sh kill`.
