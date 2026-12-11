@@ -12,8 +12,8 @@ from datetime import datetime, timezone
 
 import dapr.ext.workflow as wf
 
-from . import graph, scorer
-from .config import DATA, RUN_LOG, STEP_DELAY, startup_profile
+from . import graph, scorer, sources
+from .config import RUN_LOG, STEP_DELAY, startup_profile
 from .tracing import tracer, workflow_trace
 
 wfr = wf.WorkflowRuntime()
@@ -32,16 +32,17 @@ def _log(step: str, key: str, **extra) -> None:
 @wfr.workflow(name="cofounder_search")
 def cofounder_search(ctx: wf.DaprWorkflowContext, _input: dict):
     startup = yield ctx.call_activity(setup_graph)
-    ids = yield ctx.call_activity(find_candidates)
+    found = yield ctx.call_activity(find_candidates)  # list of candidates, stored in workflow history
 
     scored = []
-    for i, cid in enumerate(ids, start=1):
-        profile = yield ctx.call_activity(enrich_profile, input=cid)
+    for i, cand in enumerate(found, start=1):
+        cid = cand["id"]
+        profile = yield ctx.call_activity(enrich_profile, input=cand)
         result = yield ctx.call_activity(score_fit, input={"candidate": profile, "startup": startup})
         profile.update(result)
         yield ctx.call_activity(save_to_graph, input=profile)
         scored.append({"id": cid, "name": profile["name"], "score": profile["score"]})
-        ctx.set_custom_status(json.dumps({"processed": i, "total": len(ids), "last": profile["name"]}))
+        ctx.set_custom_status(json.dumps({"processed": i, "total": len(found), "last": profile["name"]}))
 
     shortlist = yield ctx.call_activity(build_shortlist, input={"startup": startup["startup"], "scored": scored})
     return shortlist
@@ -65,20 +66,27 @@ def setup_graph(ctx, _=None) -> dict:
 
 
 @wfr.activity(name="find_candidates")
-def find_candidates(ctx, _=None) -> list[str]:
+def find_candidates(ctx, _=None) -> list[dict]:
     with _step("find_candidates", "all"):
-        # TODO: swap mock list for real sources (CSV export, GitHub search, YC cofounder match...)
-        ids = [c["id"] for c in json.loads((DATA / "candidates.json").read_text())]
-        _log("find_candidates", f"{len(ids)} found")
-        return ids
+        # Pluggable: see agent/sources/__init__.py. CANDIDATE_SOURCES=mock,csv,...
+        found, seen = [], set()
+        for src in sources.enabled():
+            for c in src.fetch():
+                if c["id"] not in seen:
+                    seen.add(c["id"])
+                    c.setdefault("source", src.name)
+                    c["source_adapter"] = src.name
+                    found.append(c)
+        _log("find_candidates", f"{len(found)} found")
+        return found
 
 
 @wfr.activity(name="enrich_profile")
-def enrich_profile(ctx, cid: str) -> dict:
-    with _step("enrich_profile", cid):
-        by_id = {c["id"]: c for c in json.loads((DATA / "candidates.json").read_text())}
-        _log("enrich_profile", cid, name=by_id[cid]["name"])
-        return by_id[cid]
+def enrich_profile(ctx, cand: dict) -> dict:
+    with _step("enrich_profile", cand["id"]):
+        profile = sources.by_name(cand.get("source_adapter", "mock")).enrich(cand)
+        _log("enrich_profile", cand["id"], name=profile["name"])
+        return profile
 
 
 @wfr.activity(name="score_fit")
