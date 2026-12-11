@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 
 import dapr.ext.workflow as wf
 
-from . import graph, scorer, sources
+from . import graph, scorer, sources, triage
 from .config import RUN_LOG, STEP_DELAY, startup_profile
 from .tracing import tracer, workflow_trace
 
@@ -33,6 +33,19 @@ def _log(step: str, key: str, **extra) -> None:
 def cofounder_search(ctx: wf.DaprWorkflowContext, _input: dict):
     startup = yield ctx.call_activity(setup_graph)
     found = yield ctx.call_activity(find_candidates)  # list of candidates, stored in workflow history
+
+    # Optional big-pool triage (TRIAGE=1): every LinkedIn connection, 50 per checkpointed step.
+    cfg = yield ctx.call_activity(triage_plan)
+    if cfg["rows"]:
+        picks = []
+        for b in range(cfg["batches"]):
+            res = yield ctx.call_activity(triage_batch, input={"batch": b, "size": cfg["size"], "startup": startup})
+            picks += res
+            ctx.set_custom_status(json.dumps({"phase": "triage", "batch": b + 1, "batches": cfg["batches"],
+                                              "rows_rated": min((b + 1) * cfg["size"], cfg["rows"])}))
+        picks.sort(key=lambda c: -c["triage"])
+        known = {c["id"] for c in found}
+        found = [c for c in picks[: cfg["deep"]] if c["id"] not in known] + found
 
     scored = []
     for i, cand in enumerate(found, start=1):
@@ -83,6 +96,33 @@ def find_candidates(ctx, _=None) -> list[dict]:
             found = found[:limit]
         _log("find_candidates", f"{len(found)} found")
         return found
+
+
+@wfr.activity(name="triage_plan")
+def triage_plan(ctx, _=None) -> dict:
+    if os.getenv("TRIAGE") != "1":
+        return {"rows": 0}
+    n = len(triage.pool())
+    size = int(os.getenv("TRIAGE_BATCH", "50"))
+    plan = {"rows": n, "size": size, "batches": -(-n // size), "deep": int(os.getenv("TRIAGE_DEEP", "15"))}
+    _log("triage_plan", "linkedin", **plan)
+    return plan
+
+
+@wfr.activity(name="triage_batch")
+def triage_batch(ctx, data: dict) -> list[dict]:
+    b, size = data["batch"], data["size"]
+    with tracer.start_as_current_span("triage_batch", context=workflow_trace,
+                                      attributes={"step.key": f"batch-{b}", "process.pid": os.getpid()}) as span:
+        time.sleep(float(os.getenv("TRIAGE_DELAY", "0.2")))
+        rows = triage.pool()[b * size:(b + 1) * size]
+        scores, tokens = triage.rate_batch(rows, data["startup"])
+        span.set_attribute("gen_ai.usage.total_tokens", tokens)
+        keep = [{**r, "source_adapter": "csv", "triage": sc} for r, sc in zip(rows, scores) if sc >= 6]
+        keep.sort(key=lambda c: -c["triage"])
+        best = keep[0]["headline"][:50] if keep else "-"
+        _log("triage_batch", f"batch-{b:03d}", rows=len(rows), kept=len(keep[:3]), tokens=tokens, best=best)
+        return keep[:3]
 
 
 @wfr.activity(name="enrich_profile")
