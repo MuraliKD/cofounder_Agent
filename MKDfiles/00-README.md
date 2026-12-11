@@ -1,5 +1,9 @@
 # MKDfiles: read in this order
 
+**LEARN-** (at home, tonight)
+- LEARN-01-understand-and-finish.md: plain-language tour, sponsors and why, exercises, what's left, judge Q&A
+- LEARN-02-rebuild-step-by-step.md: rebuild as `founder-finder` in 8 runnable stages
+
 **1-READ-** (prep, before recording)
 - 1-READ-01-architecture.html (.pdf): what it is, the architecture, where each sponsor fits
 - 1-READ-02-walkthrough.md: the workflow step by step, sponsors per step
