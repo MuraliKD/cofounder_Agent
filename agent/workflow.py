@@ -55,7 +55,8 @@ def cofounder_search(ctx: wf.DaprWorkflowContext, _input: dict):
         profile.update(result)
         yield ctx.call_activity(save_to_graph, input=profile)
         scored.append({"id": cid, "name": profile["name"], "score": profile["score"],
-                       "headline": profile.get("headline", ""), "reason": profile.get("reason", "")})
+                       "headline": profile.get("headline", ""), "reason": profile.get("reason", ""),
+                       "verdict": profile.get("verdict", "?"), "profile": profile.get("profile", "?")})
         ctx.set_custom_status(json.dumps({"processed": i, "total": len(found), "last": profile["name"]}))
 
     shortlist = yield ctx.call_activity(build_shortlist, input={"startup": startup["startup"], "scored": scored})
@@ -149,8 +150,9 @@ def score_fit(ctx, data: dict) -> dict:
     with _step("score_fit", data["candidate"]["id"]) as span:
         r = scorer.score(data["candidate"], data["startup"])
         span.set_attribute("gen_ai.usage.total_tokens", r["tokens"])
-        _log("score_fit", data["candidate"]["id"], score=r["score"], tokens=r["tokens"])
-        print(f"      -> {data['candidate']['name']}: {r['reason']}", flush=True)
+        _log("score_fit", data["candidate"]["id"], verdict=r.get("verdict"), profile=r.get("profile"),
+             score=r["score"], tokens=r["tokens"])
+        print(f"      -> {r.get('verdict', '?').upper()} ({r.get('profile', '?')}) {data['candidate']['name']}: {r['reason']}", flush=True)
         return r
 
 
@@ -164,7 +166,7 @@ def save_to_graph(ctx, profile: dict) -> None:
 @wfr.activity(name="build_shortlist")
 def build_shortlist(ctx, data: dict) -> list[dict]:
     with _step("build_shortlist", data["startup"]):
-        ranked = sorted(data["scored"], key=lambda c: c["score"], reverse=True)[:5]
+        ranked = sorted(data["scored"], key=lambda c: (c.get("verdict") == "pass", c["score"]), reverse=True)[:5]
         graph.save_shortlist(data["startup"], ranked)
         _log("build_shortlist", data["startup"], top=[c["name"] for c in ranked])
         return ranked

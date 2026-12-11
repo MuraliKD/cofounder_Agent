@@ -41,7 +41,8 @@ def main() -> None:
     if state.serialized_output:
         print("Shortlist:")
         for i, c in enumerate(json.loads(state.serialized_output), start=1):
-            print(f"  {i}. {c['name']:<22} {c['score']:>3}  {c.get('headline', '')}")
+            tag = f"{c.get('verdict', '?').upper()}/{c.get('profile', '?')}"
+            print(f"  {i}. {c['name']:<22} {tag:<8} {c['score']:>3}  {c.get('headline', '')}")
             if c.get("reason"):
                 print(f"       why: {c['reason']}")
     print("Graph:", graph.summary(), flush=True)
