@@ -1,5 +1,5 @@
 diagrid[crewai]>=0.5.5 
-crewai[anthropic]          # lets CrewAI use Claude via ANTHROPIC_API_KEY
+anthropic>=1.0             # lets CrewAI use Claude via ANTHROPIC_API_KEY (crewai[anthropic] pins an old version that conflicts with diagrid)
     # Dapr Workflows + Diagrid CrewAI extension (pulls in dapr, dapr-ext-workflow, crewai)
 relate-db>=1.6.0           # Relate by Neo4j: embedded graph DB (Cypher), lives in data/graph.rl
 python-dotenv>=1.0

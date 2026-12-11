@@ -138,18 +138,18 @@ code{font:14px ui-monospace,Menlo,monospace;background:var(--zone);padding:1px 5
 </div></section>
 
 <section class="band" id="crash"><div class="in">
-<h2>Crash and resume: what one test run looked like</h2>
+<h2>Crash and resume: a real run with Claude scoring</h2>
 <div class="tl">
-<div class="row"><span>Launch 1<br><span class="note">pid 32434</span></span><div class="bar"><span class="a" style="width:20.5%">8 steps</span><span class="k" title="kill -9"></span></div></div>
-<div class="row"><span>Launch 2<br><span class="note">pid 32488</span></span><div class="bar"><span style="width:20.5%;background:transparent"></span><span class="b" style="width:79.5%">31 steps, resumed at candidate 3</span></div></div>
+<div class="row"><span>Launch 1<br><span class="note">pid 61974</span></span><div class="bar"><span class="a" style="width:15.4%">6 steps</span><span class="k" title="kill -9"></span></div></div>
+<div class="row"><span>Launch 2<br><span class="note">pid 61998</span></span><div class="bar"><span style="width:15.4%;background:transparent"></span><span class="b" style="width:84.6%">33 steps, resumed at scoring candidate 2</span></div></div>
 </div>
 <div class="figs">
 <div class="fig"><b>39</b><span>activity executions for 39 unique steps</span></div>
 <div class="fig hot"><b>0</b><span>steps repeated after the kill</span></div>
 <div class="fig"><b>12</b><span>candidates in the graph, no duplicates</span></div>
-<div class="fig"><b>5</b><span>shortlisted, with rank on the edge</span></div>
+<div class="fig"><b>8,319</b><span>Claude tokens in total, none spent twice</span></div>
 </div>
-<p class="note">From a mock-mode run of <code>./demo.sh crashtest</code> on the build machine. Your numbers will differ by where the kill lands.</p>
+<p class="note">From <code>./demo.sh crashtest 25</code> on the MacBook with CrewAI scoring by Claude Haiku. Numbers change with where the kill lands. The terminal output below is from an earlier mock-mode run; the full Claude run is in MKDfiles/run-output-anthropic.txt.</p>
 <div class="cp"><h3>Terminal output</h3><button id="cpo" type="button">Copy</button></div>
 <pre id="out">################ supervisor: launch #1 ################
 === cofounder agent starting (pid 32434, scoring: mock) ===
