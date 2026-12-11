@@ -7,6 +7,7 @@
 #   ./demo.sh crashtest run + automatic kill after N seconds (default 15) + auto-restart. Hands-free demo.
 #   ./demo.sh status    workflow progress + graph counts + proof of no repeated work
 #   ./demo.sh reset     wipe workflow state + graph to start a fresh search
+#   ./demo.sh preflight check everything the demo needs, without changing anything
 set -euo pipefail
 cd "$(dirname "$0")"
 APP_ID=cofounder-agent
@@ -80,6 +81,18 @@ case "${1:-}" in
     supervise
     "$PY" -m agent.report ;;
   status)    status ;;
+  preflight)
+    ok(){ printf "  %-34s %s\n" "$1" "$2"; }
+    echo "preflight:"
+    command -v dapr >/dev/null && ok "dapr CLI" "yes ($(dapr --version 2>/dev/null | head -1))" || ok "dapr CLI" "MISSING: brew install dapr/tap/dapr-cli"
+    [ -x "$HOME/.dapr/bin/daprd" ] && ok "dapr runtime (dapr init)" "yes" || ok "dapr runtime (dapr init)" "MISSING: dapr init --slim"
+    [ -x "$PY" ] && "$PY" -c "import dapr.ext.workflow, crewai, relate" 2>/dev/null && ok "python deps (.venv)" "yes" || ok "python deps (.venv)" "MISSING: ./demo.sh setup"
+    [ -f .env ] && grep -qE "^(ANTHROPIC|OPENAI)_API_KEY=.+" .env && ok "LLM key in .env" "yes" || ok "LLM key in .env" "no (mock scoring)"
+    ep=$(grep -E "^NASIKO_OTLP_ENDPOINT=" .env 2>/dev/null | cut -d= -f2-)
+    if [ -n "$ep" ]; then curl -s -o /dev/null -m 2 "$ep" && ok "Nasiko collector ($ep)" "reachable" || ok "Nasiko collector ($ep)" "NOT reachable: start Docker + nasiko"; else ok "Nasiko tracing" "off (NASIKO_OTLP_ENDPOINT empty)"; fi
+    docker info >/dev/null 2>&1 && ok "Docker" "running" || ok "Docker" "not running (only needed for Nasiko)"
+    for p in 3500 50001; do nc -z localhost $p 2>/dev/null && ok "port $p" "BUSY: ./demo.sh reset" || ok "port $p" "free"; done
+    ;;
   reset)
     kill_agent >/dev/null 2>&1 || true
     pkill -f "scheduler.*data/scheduler-etcd" || true   # slim-mode services we started
