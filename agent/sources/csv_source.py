@@ -3,6 +3,7 @@ import os
 import re
 
 from ..config import DATA
+from ..profile import extract_profile
 from .base import Source
 
 
@@ -42,4 +43,15 @@ class CsvSource(Source):
                     "source": r.get("source") or "csv",
                     "url": url,
                 })
-        return out
+        # Big exports (LinkedIn has thousands of rows): keep people whose title matches CSV_KEYWORDS, cap at CSV_MAX.
+        kws = [k.strip().lower() for k in os.getenv("CSV_KEYWORDS", "").split(",") if k.strip()]
+        if kws:
+            out = [c for c in out if any(k in c["headline"].lower() for k in kws)]
+        cap = int(os.getenv("CSV_MAX", "0") or 0)
+        return out[:cap] if cap else out
+
+    def enrich(self, c: dict) -> dict:
+        if c.get("skills"):
+            return c
+        prof = extract_profile(f"{c['headline']}\nLocation: {c.get('location', '')}", c)  # Claude reads the title
+        return {**c, **{k: v for k, v in prof.items() if v or k == "tokens"}, "headline": c["headline"] or prof["headline"]}
