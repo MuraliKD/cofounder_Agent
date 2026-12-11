@@ -1,7 +1,7 @@
 # Video script (about 2.5 minutes)
 
 Before recording: `./demo.sh preflight`, `./demo.sh reset`, Do Not Disturb on, `caffeinate -dims` in a spare tab.
-Layout: terminal 1 (left, big font), terminal 2 (small, bottom right), browser with MKDfiles/architecture.html.
+Layout: terminal 1 (left, big font), terminal 2 (small, bottom right), browser with MKDfiles/2-use-during-recording-and-presentation/03-architecture.html.
 
 | Time | Show | Say |
 |---|---|---|

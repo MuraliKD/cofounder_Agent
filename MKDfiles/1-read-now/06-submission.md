@@ -1,7 +1,7 @@
 # Submission: MiniMe Cofounder Scout, an agent that won't quit
 
 **Repo:** https://github.com/MuraliKD/cofounder_Agent
-**Architecture page:** MKDfiles/architecture.html (PDF: MKDfiles/architecture.pdf)
+**Architecture page:** MKDfiles/1-read-now/02-architecture.html (PDF alongside)
 
 ## Problem
 Finding a cofounder means hours of digging through LinkedIn, Hacker News, GitHub and event lists, then judging fit.
