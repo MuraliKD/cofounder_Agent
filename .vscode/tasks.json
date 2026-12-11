@@ -1,0 +1,18 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "1 Dashboard (live view)", "type": "shell", "command": "./demo.sh ui", "isBackground": true,
+      "problemMatcher": [], "presentation": { "panel": "dedicated", "reveal": "always" } },
+    { "label": "2 Crash demo (reset + run + auto kill at 40s + resume)", "type": "shell",
+      "command": "./demo.sh reset && ./demo.sh crashtest 40", "problemMatcher": [],
+      "presentation": { "panel": "dedicated", "reveal": "always", "focus": true } },
+    { "label": "3 Run (kill it yourself with task 4)", "type": "shell", "command": "./demo.sh reset && ./demo.sh run",
+      "problemMatcher": [], "presentation": { "panel": "dedicated", "reveal": "always", "focus": true } },
+    { "label": "4 Kill agent (kill -9)", "type": "shell", "command": "./demo.sh kill", "problemMatcher": [],
+      "presentation": { "panel": "shared", "reveal": "always" } },
+    { "label": "5 Status / report", "type": "shell", "command": "./demo.sh status", "problemMatcher": [],
+      "presentation": { "panel": "shared", "reveal": "always" } },
+    { "label": "6 Preflight", "type": "shell", "command": "./demo.sh preflight", "problemMatcher": [],
+      "presentation": { "panel": "shared", "reveal": "always" } }
+  ]
+}
