@@ -18,5 +18,7 @@ connections is one node in the graph. All real people data goes in `data/private
 ## Next steps after the hackathon
 1. Run with your real `Connections.csv` and tune the skill hints (`agent/sources/_people.py`).
 2. Optional `enrich()` step: Claude reads each shortlisted person's headline/notes for a better skills guess.
-3. Boardy via Gmail, once you've talked with Boardy.
+3. Boardy via Gmail: Boardy now emails CSVs with the subject "MiniMe cofounder CSV". Plan: search Gmail for that subject (read-only),
+   save each attachment to `data/private/boardy/<message-id>.csv`, and have the `boardy` source read every file there.
+   Map Boardy's column names in the adapter, so Boardy doesn't need to change its format.
 4. Outreach stays human: the agent shortlists, you send messages.
