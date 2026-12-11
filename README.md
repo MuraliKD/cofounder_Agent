@@ -48,6 +48,12 @@ repeated steps           : none
 graph (Relate)           : {'candidates': 12, 'skills': 21, 'has_skill_edges': 37, 'shortlisted': 5}
 ```
 
+## Big-pool mode (hundreds of durable steps)
+
+`TRIAGE=1` rates every row of your LinkedIn export (~4,800) in batches of 50, one checkpointed step and one
+Claude call per batch, then gives the best `TRIAGE_DEEP` the full enrich/score/graph treatment alongside the
+other sources. Kill it at batch 40 and it resumes at batch 41. `TRIAGE_LIMIT=1000` for a shorter run.
+
 ## Run on Diagrid Catalyst (hosted Dapr)
 
 Put the three values of your Catalyst project and App ID into `.env`:
