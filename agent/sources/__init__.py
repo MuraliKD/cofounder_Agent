@@ -14,6 +14,7 @@ Ids must be stable across runs (e.g. "linkedin:<profile-slug>"), because the gra
 import os
 
 from .base import Source
+from .boardy import BoardySource
 from .csv_source import CsvSource
 from .github import GitHubSource
 from .hn import HackerNewsSource
@@ -22,6 +23,7 @@ from .mock import MockSource
 REGISTRY: dict[str, type[Source]] = {
     "mock": MockSource,
     "csv": CsvSource,
+    "boardy": BoardySource,
     "hn": HackerNewsSource,
     "github": GitHubSource,
 }
