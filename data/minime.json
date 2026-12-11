@@ -1,7 +1,27 @@
 {
   "startup": "MiniMe",
-  "pitch": "EDIT ME: one or two sentences on what MiniMe does.",
   "founder": "Krishna",
-  "needs": ["machine learning", "llm agents", "go-to-market", "b2c growth", "mobile", "fundraising"],
-  "nice_to_have": ["sf bay area", "startup experience", "product design"]
+  "pitch": "MiniMe is a platform, a protocol, APIs and applications built around an Open Human Constitution. A fleshed-out idea evolved over two decades, now being built out toward the target (not a throwaway prototype); heading to an accelerator and pre-seed/seed on a compressed timeline.",
+  "needs": [
+    "distributed systems",
+    "networking",
+    "protocols",
+    "backend",
+    "c",
+    "c++",
+    "java",
+    "llm agents",
+    "ai",
+    "machine learning",
+    "python",
+    "typescript"
+  ],
+  "nice_to_have": [
+    "startup experience",
+    "founder",
+    "cto",
+    "sf bay area"
+  ],
+  "rubric": "PROFILE A: SYSTEMS / CTO CO-FOUNDER. Co-builds the MiniMe engine with Krishna: protocol, APIs, platform subsystems, server/backend, architecture. MUST: 15+ years building real software systems with depth predating AI; real work in distributed systems, operating systems, network protocols, server/backend architecture; hands-on in C, C++ or Java and still writing code; currently working with AI/agentic paradigms. Comp: equity only until funding. Timing: before/during/after accelerator, compressed. REJECT: wants salary now, needs visa sponsorship, wants a job with a cofounder label, contractor/hourly mindset.\n\nPROFILE B: AGENTIC CO-FOUNDER. Super hands-on with GenAI, the agentic stack and tooling; builds the app framework and apps on the MiniMe platform; works across languages with the systems cofounder. Two acceptable routes: (1) builds apps alongside a systems cofounder once one exists; (2) works with Krishna + AI as a proxy for the systems cofounder to get into an accelerator and raise pre-seed/seed, and helps attract the systems cofounder later. Route 2 means candidates must NOT be rejected for lack of an existing systems cofounder. MUST: real fluency with GenAI models, agent frameworks, orchestration, evaluation, tooling; productive in code, not only prompting; comfortable across languages/environments. Comp: equity only until funding. Timing: live now. REJECT: prompt-only operators with no code, wants salary now, needs visa sponsorship, wants a paid contract rather than a company.\n\nHARD FAILS (any one disqualifies): no pre-AI systems depth (for Profile A); no hands-on code (either); requires pay before funding; requires visa sponsorship.\nSTRONG SIGNALS: built and shipped something real that others used; held architecture or CTO responsibility; chose to build without waiting for permission or funding; says something about MiniMe's mission unprompted.\nWEAK SIGNALS: titles without shipped work; tool lists without evidence of use; employment history that reads as pure job search.\nNOTES: timeline is compressed (accelerator, then pre-seed/seed), so speed of execution matters. Mission fit beats title. If evidence is missing (e.g. comp or visa unknown), do not fail on it; say it is unconfirmed.",
+  "source_of_rubric": "Boardy email 'MiniMe cofounder profiles', 2026-12-11"
 }

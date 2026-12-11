@@ -33,8 +33,9 @@ def save_startup(profile: dict) -> None:
 def save_candidate(c: dict) -> None:
     run("""MERGE (p:Candidate {id: $id})
            SET p.name = $name, p.headline = $headline, p.location = $location,
-               p.score = $score, p.reason = $reason, p.url = $url""",
-        {k: c.get(k) or "" for k in ("id", "name", "headline", "location", "reason", "url")} | {"score": c.get("score", 0)})
+               p.score = $score, p.reason = $reason, p.url = $url,
+               p.verdict = $verdict, p.profile = $profile""",
+        {k: c.get(k) or "" for k in ("id", "name", "headline", "location", "reason", "url", "verdict", "profile")} | {"score": c.get("score", 0)})
     run("MERGE (src:Source {name: $source})", {"source": c["source"]})
     run("MATCH (p:Candidate {id: $id}), (src:Source {name: $source}) MERGE (p)-[:FOUND_VIA]->(src)",
         {"id": c["id"], "source": c["source"]})

@@ -13,7 +13,9 @@ For my startup MiniMe, the agent runs a ~60-step live search:
 1. **Find** candidates live from three sources: my LinkedIn connections export, Hacker News ("Who wants to be hired?"
    and "looking for a cofounder" posts) and GitHub founder search.
 2. **Enrich** each person: fetch their page live, and Claude extracts role, skills and location.
-3. **Score** fit with a CrewAI "Cofounder Scout" agent (Claude Haiku) that writes a reason.
+3. **Screen** each person with a CrewAI "Cofounder Scout" agent (Claude Haiku) against MiniMe's two cofounder
+   profiles (Systems/CTO and Agentic): PASS or NO, which profile, a score and a reason citing the rubric's hard fails
+   and strong signals.
 4. **Save** everyone into a graph (Startup NEEDS Skill, Candidate HAS_SKILL Skill, FOUND_VIA Source).
 5. **Shortlist** the top 5 with reasons.
 
