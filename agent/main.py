@@ -10,12 +10,15 @@ import dapr.ext.workflow as wf
 
 from . import graph
 from .config import DATA, LLM_MODEL, USE_LLM, WORKFLOW_ID
+from .tracing import OTLP_ENDPOINT, TRACE_ID_HEX
 from .workflow import cofounder_search, wfr
 
 
 def main() -> None:
     print(f"\n=== cofounder agent starting (pid {os.getpid()}, scoring: {'CrewAI ' + LLM_MODEL if USE_LLM else 'mock'}) ===",
           flush=True)
+    if OTLP_ENDPOINT:
+        print(f"Nasiko trace id: {TRACE_ID_HEX}  (same trace before and after a crash)", flush=True)
     wfr.start()
     time.sleep(1)  # let the worker connect to the sidecar
     client = wf.DaprWorkflowClient()

@@ -11,3 +11,5 @@ data/*.log
 .DS_Store
 data/scheduler-etcd/
 data/private/
+data/run_id
+MKDfiles/run-output-*.txt

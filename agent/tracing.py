@@ -30,7 +30,16 @@ tracer = trace.get_tracer("cofounder-agent")
 # Every span of the workflow, before AND after a crash, joins ONE trace whose id is derived
 # from the workflow id. In Nasiko you see a single trace with two process.pid values:
 # the steps before the kill, then the steps after the restart, and no step twice.
-_h = hashlib.sha256(WORKFLOW_ID.encode()).hexdigest()
+# A fresh run id per search (kept in data/run_id, wiped by ./demo.sh reset), so each demo gets its own trace
+# while a crash + restart of the same search keeps the same trace.
+from .config import DATA
+
+_run_file = DATA / "run_id"
+if not _run_file.exists():
+    _run_file.write_text(os.urandom(8).hex())
+RUN_ID = _run_file.read_text().strip()
+TRACE_ID_HEX = hashlib.sha256(f"{WORKFLOW_ID}:{RUN_ID}".encode()).hexdigest()[:32]
+_h = hashlib.sha256(f"{WORKFLOW_ID}:{RUN_ID}".encode()).hexdigest()
 _root = SpanContext(trace_id=int(_h[:32], 16), span_id=int(_h[32:48], 16), is_remote=True,
                     trace_flags=TraceFlags(TraceFlags.SAMPLED))
 workflow_trace = set_span_in_context(NonRecordingSpan(_root))

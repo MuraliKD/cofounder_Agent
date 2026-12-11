@@ -27,12 +27,13 @@ def _claude(raw: str) -> dict:
     import anthropic
 
     msg = anthropic.Anthropic().messages.create(
-        model=os.getenv("EXTRACT_MODEL", "claude-haiku-5-5"), max_tokens=300,
+        model=os.getenv("EXTRACT_MODEL", "claude-haiku-5-5"), max_tokens=1024,
         messages=[{"role": "user", "content":
                    "Extract a cofounder-candidate profile from this public post/profile. Reply with ONLY JSON: "
                    '{"headline": "<role and focus, max 12 words>", "skills": ["<up to 8 lowercase skills>"], '
                    '"location": "<city or remote or empty>"}\n\n' + raw[:4000]}])
-    text = msg.content[0].text
+    # newer models can return a thinking block before the text block
+    text = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
     data = json.loads(re.search(r"\{.*\}", text, re.S).group(0))
     return {"headline": str(data.get("headline", ""))[:120], "skills": [str(s).lower() for s in data.get("skills", [])][:8],
             "location": str(data.get("location", ""))[:60],

@@ -32,7 +32,7 @@ class HackerNewsSource(Source):
         for c in thread.get("children", []):
             t = _text(c.get("text")).lower()
             hits = sum(k in t for k in keywords)
-            if c.get("author") and hits:
+            if c.get("author") and hits and "hiring" not in t[:200]:
                 posts.append((hits, c))
         posts.sort(key=lambda x: -x[0])
         for _, c in posts[: max(1, want // 2)]:
@@ -45,6 +45,9 @@ class HackerNewsSource(Source):
         for h in res["hits"]:
             if len(out) >= want:
                 break
+            t = _text(h.get("comment_text")).lower()
+            if any(w in t for w in ("we're hiring", "we are hiring", "is hiring", "job opening")):
+                continue  # skip job ads; we want people
             if h.get("author") and f"hn:{h['objectID']}" not in {c["id"] for c in out}:
                 out.append({"id": f"hn:{h['objectID']}", "name": h["author"], "headline": "", "skills": [],
                             "location": "", "source": "hn-cofounder-search",
