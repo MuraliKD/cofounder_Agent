@@ -15,11 +15,15 @@ import os
 
 from .base import Source
 from .csv_source import CsvSource
+from .github import GitHubSource
+from .hn import HackerNewsSource
 from .mock import MockSource
 
 REGISTRY: dict[str, type[Source]] = {
     "mock": MockSource,
     "csv": CsvSource,
+    "hn": HackerNewsSource,
+    "github": GitHubSource,
 }
 
 

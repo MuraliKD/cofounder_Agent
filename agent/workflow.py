@@ -41,7 +41,8 @@ def cofounder_search(ctx: wf.DaprWorkflowContext, _input: dict):
         result = yield ctx.call_activity(score_fit, input={"candidate": profile, "startup": startup})
         profile.update(result)
         yield ctx.call_activity(save_to_graph, input=profile)
-        scored.append({"id": cid, "name": profile["name"], "score": profile["score"]})
+        scored.append({"id": cid, "name": profile["name"], "score": profile["score"],
+                       "headline": profile.get("headline", ""), "reason": profile.get("reason", "")})
         ctx.set_custom_status(json.dumps({"processed": i, "total": len(found), "last": profile["name"]}))
 
     shortlist = yield ctx.call_activity(build_shortlist, input={"startup": startup["startup"], "scored": scored})
@@ -77,6 +78,9 @@ def find_candidates(ctx, _=None) -> list[dict]:
                     c.setdefault("source", src.name)
                     c["source_adapter"] = src.name
                     found.append(c)
+        limit = int(os.getenv("MAX_CANDIDATES", "0") or 0)  # keep the demo short on big lists
+        if limit:
+            found = found[:limit]
         _log("find_candidates", f"{len(found)} found")
         return found
 
@@ -84,8 +88,19 @@ def find_candidates(ctx, _=None) -> list[dict]:
 @wfr.activity(name="enrich_profile")
 def enrich_profile(ctx, cand: dict) -> dict:
     with _step("enrich_profile", cand["id"]):
-        profile = sources.by_name(cand.get("source_adapter", "mock")).enrich(cand)
-        _log("enrich_profile", cand["id"], name=profile["name"])
+        src = sources.by_name(cand.get("source_adapter", "mock"))
+        profile = None
+        for attempt in range(3):  # live web calls: retry transient errors, then degrade instead of failing the run
+            try:
+                profile = src.enrich(cand)
+                break
+            except Exception as e:
+                print(f"      (enrich attempt {attempt + 1} failed: {e})", flush=True)
+                time.sleep(2 * (attempt + 1))
+        if profile is None:
+            profile = {**cand, "headline": cand.get("headline") or "(profile unavailable)"}
+        _log("enrich_profile", cand["id"], name=profile["name"], tokens=profile.pop("tokens", 0))
+        print(f"      -> {profile.get('headline', '')} | skills: {', '.join(profile.get('skills', []))}", flush=True)
         return profile
 
 
@@ -95,6 +110,7 @@ def score_fit(ctx, data: dict) -> dict:
         r = scorer.score(data["candidate"], data["startup"])
         span.set_attribute("gen_ai.usage.total_tokens", r["tokens"])
         _log("score_fit", data["candidate"]["id"], score=r["score"], tokens=r["tokens"])
+        print(f"      -> {data['candidate']['name']}: {r['reason']}", flush=True)
         return r
 
 
