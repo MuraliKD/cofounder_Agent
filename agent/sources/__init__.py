@@ -18,6 +18,7 @@ from .boardy import BoardySource
 from .csv_source import CsvSource
 from .github import GitHubSource
 from .hn import HackerNewsSource
+from .luma import LumaSource
 from .mock import MockSource
 
 REGISTRY: dict[str, type[Source]] = {
@@ -26,6 +27,7 @@ REGISTRY: dict[str, type[Source]] = {
     "boardy": BoardySource,
     "hn": HackerNewsSource,
     "github": GitHubSource,
+    "luma": LumaSource,
 }
 
 
