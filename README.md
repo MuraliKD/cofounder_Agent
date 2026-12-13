@@ -3,6 +3,8 @@
 A lean, crash-proof agent that sources and ranks cofounder candidates for **MiniMe**.
 Built for the *Durable Agents Hack Day: Agents That Won't Quit* (SF, Dec 11 2026).
 
+Main folder (event PDF, notes, demo material) is Google Drive `01,Mm-MiniMe/mm_Events_Hackathons/2026-12-11 Durable Agents`; this repo holds code only.
+
 **The demo:** start the agent, let it do lots of steps, `kill -9` it mid-run, watch it auto-restart
 and continue from the exact step it was on: no lost progress, no duplicate data, no re-spent LLM tokens.
 
