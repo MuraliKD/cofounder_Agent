@@ -5,7 +5,7 @@ answer its checkpoint question.** Keep `cofounder_Agent` open as the answer key.
 
 Setup once:
 ```bash
-mkdir -p ~/devLocal/mmHackathons/founder-finder && cd $_ && git init
+mkdir -p ~/devLocal/mmHackathonGit/founder-finder && cd $_ && git init
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install "diagrid[crewai]" anthropic relate-db python-dotenv opentelemetry-sdk opentelemetry-exporter-otlp-proto-http
 brew install dapr/tap/dapr-cli && dapr init --slim

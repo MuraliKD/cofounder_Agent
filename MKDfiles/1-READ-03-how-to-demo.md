@@ -1,6 +1,6 @@
 # How to demo (one page)
 
-**Setup, once:** `cd ~/devLocal/mmHackathons/cofounder_Agent && git pull`
+**Setup, once:** `cd ~/devLocal/mmHackathonGit/cofounder_Agent && git pull`
 
 **Right before:**
 1. `./demo.sh preflight`: everything should say yes / reachable / free.

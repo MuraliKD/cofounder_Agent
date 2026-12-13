@@ -72,7 +72,7 @@ That is the crash. Check that no `(step, key)` pair appears twice.
 
 1. **Diagrid Catalyst** (hosted Dapr + its workflow viewer, the best visual). Create an App ID in your Diagrid project,
    put `DAPR_HTTP_ENDPOINT`, `DAPR_GRPC_ENDPOINT`, `DAPR_API_TOKEN` in `.env`. `demo.sh` switches automatically.
-2. **Nasiko UI.** Docker Desktop > Settings > Resources > Memory 12-16 GB, then `docker compose up -d` in `mmHackathons/nasiko`.
+2. **Nasiko UI.** Docker Desktop > Settings > Resources > Memory 12-16 GB, then `docker compose up -d` in `mmHackathonGit/nasiko`.
 3. **Big-pool mode** (`TRIAGE=1`): all 4,800 LinkedIn connections in ~100 checkpointed batches. Known bug first:
    in `agent/triage.py` raise `max_tokens` to 4096 (Claude's thinking used up the 1024 budget, so no scores came back).
 4. **Luma source:** export the Luma tracker People tab to `data/private/luma.csv`, add `luma` to `CANDIDATE_SOURCES`.
